@@ -316,6 +316,15 @@
   .btn-solid:hover { background: #a94c2e; color: #fff; }
   .btn-accent { background: var(--accent); border-color: var(--accent); color: #fff; }
   .btn-accent:hover { background: #a94c2e; color: #fff; }
+  /* 冲刺包入口：做成一张撕下来的便签，而不是第三个主按钮 */
+  .btn-shop {
+    background: linear-gradient(180deg, #f9ecb8 0%, #f4e09c 100%);
+    border: 1px dashed #d3b862; color: #5a4a1e;
+    box-shadow: 0 10px 20px -16px rgba(120, 92, 24, .9);
+    transform: rotate(-.7deg);
+  }
+  .btn-shop:hover { background: #f7e7a6; color: #4d3f18; border-color: #c9ab4d; }
+  .btn-shop b { font-weight: 700; }
   .btn-line { background: transparent; }
   .btn-small { min-height: 36px; padding: 0 12px; font-size: 12px; }
   .btn:disabled { opacity: .45; cursor: wait; }
@@ -766,6 +775,7 @@
       <div class="hero-actions">
         <a class="btn btn-accent" href="#scenarios">挑一件我想练的事</a>
         <a class="btn btn-line" href="#how">先看它长什么样</a>
+        <a class="btn btn-shop" href="shop.html">考前冲刺包 · 9.9 元</a>
       </div>
       <p class="hero-note">不注册 · 不收费 · 不上传。所谓「记忆」，就是一段你自己保存的文字。</p>
       <p class="hero-sticky">练不下去的时候，别重头开始，把上次那段贴回来就行。</p>
@@ -942,6 +952,7 @@
     <nav class="foot-links" aria-label="页脚导航">
       <a href="#how">怎么用</a>
       <a href="#scenarios">全部场景</a>
+      <a href="shop.html">冲刺包 9.9</a>
       <a href="week.html">本周练习卡</a>
       <a href="transfer.html">换个 AI</a>
       <a href="FAQ.md">完整 FAQ</a>
