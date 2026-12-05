@@ -11,9 +11,13 @@
 <meta name="description" content="存档是纯文本 JSON，不属于任何一个 AI。把同一份存档贴给另一个模型，它会接着上次继续陪你练。">
 <style>
   :root {
-    --paper: #f4f4f4; --paper-deep: #ebebeb; --card: #ffffff;
-    --ink: #111111; --ink-soft: #2c2c2c; --muted: #6e6e6e;
-    --line: #dedede; --line-strong: #bdbdbd; --black: #0a0a0a;
+    --paper: #fcf8f1; --paper-deep: #f4eee1; --card: #fffdf8;
+    --ink: #2e2823; --ink-soft: #4a4238; --muted: #7a7066;
+    --line: #e7ddcb; --line-strong: #d3c6ae; --black: #241f1b;
+    --accent: #c25b39; --accent-soft: #f3e3d8;
+    --marker: #f7d756;
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.14'/%3E%3C/svg%3E");
+    --paper-shadow: 0 18px 40px -30px rgba(94, 58, 32, .55);
     --ease: cubic-bezier(.22, 1, .36, 1);
     --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
     --font-display: "Songti SC", "Noto Serif SC", "Source Han Serif SC", "STSong", Georgia, serif;
@@ -22,11 +26,19 @@
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
   body {
-    margin: 0; background: var(--paper); color: var(--ink);
+    margin: 0; color: var(--ink);
+    background-color: var(--paper);
+    background-image:
+      var(--grain),
+      radial-gradient(1100px 620px at 10% -8%, #fefbf5 0%, rgba(254, 251, 245, 0) 60%),
+      radial-gradient(880px 520px at 94% 2%, #fbf1de 0%, rgba(251, 241, 222, 0) 56%);
+    background-repeat: repeat, no-repeat, no-repeat;
+    background-attachment: fixed, fixed, fixed;
+    background-blend-mode: multiply, normal, normal;
     font-family: var(--font-sans); line-height: 1.65;
     -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
   }
-  ::selection { background: var(--ink); color: var(--paper); }
+  ::selection { background: var(--marker); color: var(--ink); }
   a { color: inherit; text-underline-offset: 3px; }
   button, input { font: inherit; }
   .shell { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
@@ -49,8 +61,12 @@
   .topnav a { text-decoration: none; }
   .topnav a:hover { color: var(--ink); }
   .eyebrow {
-    margin: 0 0 12px; font-family: var(--font-mono); font-size: 11px;
-    letter-spacing: .16em; text-transform: uppercase; color: var(--muted);
+    display: inline-block; margin: 0 0 14px; padding: 1px 10px 3px;
+    border-radius: 3px; font-size: 12.5px; letter-spacing: .02em; color: #5a4a1e;
+    background: linear-gradient(101deg,
+      rgba(247, 215, 86, 0) 0%, rgba(247, 215, 86, .92) 5%,
+      rgba(247, 215, 86, .58) 92%, rgba(247, 215, 86, 0) 100%);
+    transform: rotate(-.9deg);
   }
   .hero {
     display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
@@ -184,6 +200,37 @@
     html { scroll-behavior: auto; }
     *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
   }
+
+  /* 换 AI 示例：不用黑白插画 */
+  .handoff {
+    padding: clamp(18px, 3vw, 26px);
+    background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+    transform: rotate(-1.2deg);
+    box-shadow: 0 18px 40px -28px rgba(94, 58, 32, .45);
+  }
+  .handoff-row { display: flex; align-items: center; gap: 12px; }
+  .ai-chip {
+    flex: 0 0 auto; padding: 4px 12px; border-radius: 999px;
+    background: var(--paper-deep); border: 1px solid var(--line-strong);
+    font-size: 12px; color: var(--ink-soft);
+  }
+  .ai-chip.warm { background: var(--accent-soft); border-color: #e3c5b3; color: #8d4428; }
+  .handoff-note { font-size: 14px; color: var(--ink); }
+  .handoff-mid {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    margin: 14px 0; padding: 12px 14px;
+    background: var(--paper-deep); border-radius: 10px;
+    border-left: 3px solid var(--accent);
+    font-size: 12px; color: var(--muted);
+  }
+  .handoff-mid b { color: var(--accent); font-weight: 600; }
+  .handoff-foot { margin: 16px 0 0; font-size: 12px; color: var(--muted); }
+
+  /* 统一暖色 CTA */
+  .btn-solid { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn-solid:hover { background: #a94c2e; color: #fff; }
+  .brand-mark { background: var(--accent); color: #fff; border-radius: 9px; }
+  .brand-text small { letter-spacing: .04em; }
 </style>
 </head>
 <body>
@@ -216,10 +263,18 @@
       </div>
       <p class="hero-note">不登录 · 不上传 · DeepSeek / ChatGPT / 豆包 / Kimi 通用</p>
     </div>
-    <figure class="hero-art">
-      <img src="assets/illustrations/step-resume.svg" alt="把存档贴回给另一个 AI，接着上次继续" width="744" height="800" loading="eager">
-      <figcaption>同一份存档，换一个 AI 也能接着练。</figcaption>
-    </figure>
+    <div class="handoff" aria-label="存档换 AI 示例">
+      <div class="handoff-row">
+        <span class="ai-chip">豆包</span>
+        <span class="handoff-note">练到第三章第 4 句</span>
+      </div>
+      <div class="handoff-mid"><span>存档 · 12 月 5 日</span><b>↓ 复制走</b></div>
+      <div class="handoff-row">
+        <span class="ai-chip warm">ChatGPT</span>
+        <span class="handoff-note">接着从第 4 句开始</span>
+      </div>
+      <p class="handoff-foot">同一段文字，换谁都能接上。</p>
+    </div>
   </section>
 
   <section class="section shell" id="how">

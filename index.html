@@ -5,44 +5,59 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#f4f4f4">
+<meta name="theme-color" content="#fcf8f1">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<title>一事一练 · 让 AI 陪你练成一件事</title>
-<meta name="description" content="一次只练一件事。60 个练点，选一个复制给 AI，聊完说「存档」，下次贴回来接着练。无需安装，手机可用。">
-<meta property="og:title" content="一事一练 · 让 AI 陪你练成一件事">
-<meta property="og:description" content="一次只练一件事。60 个练点，复制即用，手机优先。">
+<title>一事一练 · 让 AI 记住你练到哪了</title>
+<meta name="description" content="会话聊久了会变慢、会跑偏、还会被手滑删掉。所以每次练完存一句话，下次开个新会话贴回去，接着上次练。60 个场景，复制即用，存档在你自己手里。">
+<meta property="og:title" content="一事一练 · 我总是三天热度，所以给自己做了这个">
+<meta property="og:description" content="它不聪明，只做一件事：记住你昨天练到哪了。60 个场景，复制即用，存档在你自己手里。">
 <meta property="og:type" content="website">
 <meta property="og:image" content="assets/social-preview.png">
 <meta name="twitter:card" content="summary_large_image">
 <style>
   :root {
-    --paper: #f4f4f4;
-    --paper-deep: #ebebeb;
-    --ink: #111111;
-    --ink-soft: #2c2c2c;
-    --muted: #6e6e6e;
-    --line: #dedede;
-    --line-strong: #bdbdbd;
-    --white: #ffffff;
-    --black: #0a0a0a;
+    --paper: #fcf8f1;
+    --paper-deep: #f4eee1;
+    --ink: #2e2823;
+    --ink-soft: #4a4238;
+    --muted: #7a7066;
+    --line: #e7ddcb;
+    --line-strong: #d3c6ae;
+    --white: #fffdf8;
+    --black: #241f1b;
+    --accent: #c25b39;
+    --accent-soft: #f3e3d8;
+    --note: #f7e7a6;
     --max: 1120px;
     --ease: cubic-bezier(.22, 1, .36, 1);
     --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
     --font-display: "Songti SC", "Noto Serif SC", "Source Han Serif SC", "STSong", Georgia, serif;
     --font-mono: "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+    --marker: #f7d756;
+    --marker-deep: #ecd04a;
+    --tape: #e8d6b6;
+    --paper-shadow: 0 18px 40px -30px rgba(94, 58, 32, .55);
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.14'/%3E%3C/svg%3E");
   }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
   body {
     margin: 0;
-    background: var(--paper);
+    background-color: var(--paper);
+    background-image:
+      var(--grain),
+      radial-gradient(1100px 620px at 10% -8%, #fefbf5 0%, rgba(254, 251, 245, 0) 60%),
+      radial-gradient(880px 520px at 94% 2%, #fbf1de 0%, rgba(251, 241, 222, 0) 56%);
+    background-repeat: repeat, no-repeat, no-repeat;
+    background-attachment: fixed, fixed, fixed;
+    background-blend-mode: multiply, normal, normal;
     color: var(--ink);
     font-family: var(--font-sans);
     line-height: 1.65;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
-  ::selection { background: var(--ink); color: var(--paper); }
+  ::selection { background: var(--marker); color: var(--ink); }
   a { color: inherit; text-underline-offset: 3px; }
   button, input { font: inherit; }
   button { color: inherit; }
@@ -64,88 +79,248 @@
 
   .site-head {
     position: sticky; top: 0; z-index: 30;
-    background: rgba(244, 244, 244, .92);
+    background: rgba(252, 248, 241, .92);
     border-bottom: 1px solid var(--line);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     transition: box-shadow .25s var(--ease);
   }
   .site-head.is-scrolled { box-shadow: 0 1px 0 rgba(0, 0, 0, .05); }
+  .read-bar {
+    position: absolute; left: 0; bottom: -1px; height: 2px; width: 0;
+    background: var(--accent); opacity: 0;
+    transition: opacity .3s var(--ease);
+  }
   .head-inner { min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
   .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
   .brand-mark {
     width: 34px; height: 34px; display: grid; place-items: center;
-    background: var(--ink); color: var(--paper);
-    font-family: var(--font-mono); font-size: 14px; letter-spacing: -1px;
+    background: var(--accent); color: #fff;
+    border-radius: 46% 54% 48% 52% / 54% 46% 54% 46%;
+    font-family: var(--font-display); font-size: 17px; letter-spacing: 0;
+    transform: rotate(-2.5deg);
   }
   .brand-text { display: flex; flex-direction: column; line-height: 1.1; font-size: 14px; font-weight: 700; }
   .brand-text small {
-    margin-top: 3px; font-size: 9px; font-weight: 500; letter-spacing: .12em;
-    text-transform: uppercase; color: var(--muted);
+    margin-top: 3px; font-size: 9px; font-weight: 500; letter-spacing: .08em;
+    color: var(--muted);
   }
   .head-nav { display: flex; align-items: center; gap: 18px; font-size: 12px; letter-spacing: .04em; }
   .head-nav a {
     position: relative; color: var(--muted); text-decoration: none; padding: 8px 0;
-    transition: color .2s var(--ease);
+    white-space: nowrap; transition: color .2s var(--ease);
   }
   .head-nav a::after {
-    content: ""; position: absolute; left: 0; right: 0; bottom: 4px; height: 1px;
-    background: currentColor; transform: scaleX(0); transform-origin: right;
-    transition: transform .3s var(--ease);
+    content: ""; position: absolute; z-index: -1;
+    left: -6px; right: -6px; top: 5px; bottom: 3px;
+    background: linear-gradient(100deg,
+      rgba(247, 215, 86, 0), rgba(247, 215, 86, .9) 12%,
+      rgba(247, 215, 86, .6) 88%, rgba(247, 215, 86, 0));
+    border-radius: 34% 62% 40% 56% / 62% 38% 62% 38%;
+    transform: rotate(-1.3deg) scaleX(0); transform-origin: left;
+    transition: transform .26s var(--ease);
   }
+  .head-nav a { z-index: 0; }
   .head-nav a:hover { color: var(--ink); }
-  .head-nav a:hover::after { transform: scaleX(1); transform-origin: left; }
+  .head-nav a:hover::after { transform: rotate(-1.3deg) scaleX(1); }
   .head-nav .head-gh { padding-left: 18px; border-left: 1px solid var(--line); }
 
   .hero {
-    display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+    position: relative;
+    display: grid; grid-template-columns: minmax(0, 1.16fr) minmax(0, .84fr);
     gap: clamp(28px, 6vw, 72px); align-items: center;
     padding: clamp(48px, 8vw, 96px) 0 clamp(40px, 6vw, 72px);
   }
+  /* 手绘弧线：像有人在纸上随手划了一道 */
+  .hero::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 180' preserveAspectRatio='none'%3E%3Cpath d='M-20 132C160 52 402 34 626 86S1042 176 1220 98' fill='none' stroke='%23ded0b6' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat;
+    background-size: 118% 128px; background-position: 2% 104%;
+    opacity: .55;
+  }
+
+  /* 马克笔标签：不是胶囊，是划上去的一道黄 */
   .eyebrow {
-    margin: 0 0 14px; font-family: var(--font-mono); font-size: 11px;
-    letter-spacing: .16em; text-transform: uppercase; color: var(--muted);
+    display: inline-block; margin: 0 0 16px; padding: 1px 10px 3px;
+    border: 0; border-radius: 3px;
+    background: linear-gradient(101deg,
+      rgba(247, 215, 86, 0) 0%, rgba(247, 215, 86, .92) 5%,
+      rgba(247, 215, 86, .58) 92%, rgba(247, 215, 86, 0) 100%);
+    font-size: 12.5px; letter-spacing: .02em; color: #5a4a1e;
+    transform: rotate(-.9deg);
   }
   .hero h1 {
-    margin: 0 0 22px; font-family: var(--font-display); font-weight: 600;
-    font-size: clamp(2.4rem, 5.6vw, 4.2rem); line-height: 1.1; letter-spacing: -.02em;
-    text-wrap: balance;
+    margin: 0 0 24px; font-family: var(--font-display); font-weight: 600;
+    font-size: clamp(2.3rem, 4.5vw, 3.4rem); line-height: 1.22;
+    letter-spacing: -.015em; text-wrap: balance;
+  }
+  .hero h1 em {
+    position: relative; z-index: 0; display: inline-block;
+    font-style: normal; color: var(--ink);
+  }
+  .hero h1 em::before {
+    content: ""; position: absolute; z-index: -1;
+    left: -10px; right: -13px; top: 27%; bottom: 1%;
+    background: linear-gradient(102deg,
+      rgba(247, 215, 86, 0) 0%, rgba(247, 215, 86, .95) 6%,
+      rgba(247, 215, 86, .7) 88%, rgba(247, 215, 86, 0) 100%);
+    transform: rotate(-1.5deg) skewX(-7deg);
+    border-radius: 42% 58% 44% 56% / 62% 40% 60% 38%;
   }
   .hero-lead {
-    max-width: 34em; margin: 0 0 28px; font-size: clamp(15px, 1.5vw, 18px);
-    color: var(--ink-soft);
+    max-width: 32em; margin: 0 0 28px; font-size: clamp(15px, 1.5vw, 17px);
+    color: var(--ink-soft); line-height: 1.85; text-wrap: pretty;
+  }
+  .hero-lead strong { position: relative; color: var(--ink); font-weight: 600; }
+  .hero-lead strong::after {
+    content: ""; position: absolute; left: -3px; right: -3px; bottom: -4px; height: 7px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 8' preserveAspectRatio='none'%3E%3Cpath d='M2 5.4C20 2.4 37 6.6 55 4.6S89 1.8 118 4.4' fill='none' stroke='%23c25b39' stroke-width='2.3' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center / 100% 100%;
+    opacity: .6;
   }
   .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
   .hero-note {
-    margin: 18px 0 0; font-family: var(--font-mono); font-size: 11px;
-    letter-spacing: .02em; color: var(--muted);
+    margin: 16px 0 0; font-size: 12px;
+    letter-spacing: .01em; color: var(--muted); text-wrap: pretty;
   }
-  .hero-art {
-    margin: 0; border: 1px solid var(--line); background: var(--white);
-    padding: clamp(14px, 2.5vw, 28px);
+  .hero-note a { color: var(--muted); }
+  .hero-sticky {
+    display: inline-block; margin: 24px 0 0; padding: 10px 16px 11px;
+    background: linear-gradient(178deg, #f9ecb8 0%, #f4e09c 100%);
+    color: #5a4a1e; border-radius: 2px 6px 3px 5px;
+    font-size: 13px; line-height: 1.6; transform: rotate(-1.5deg);
+    box-shadow: 0 10px 18px -16px rgba(94, 58, 32, .8), inset 0 0 0 1px rgba(255, 255, 255, .45);
   }
-  .hero-art img { display: block; width: 100%; height: auto; }
-  .hero-art figcaption {
-    margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line);
+  /* ===== 首屏：三张纸错位叠着，像随手放在桌上 ===== */
+  .paper-stack { position: relative; padding: 22px 24px 46px 4px; }
+
+  /* 后面那张黄便签，只从右下露出一角 */
+  .stack-note {
+    position: absolute; z-index: 1;
+    right: -33px; bottom: -33px; width: 52%;
+    padding: 12px 15px 14px;
+    background: linear-gradient(172deg, #f8e9a8 0%, #f0d98c 100%);
+    color: #5a4a1e; font-size: 12px; line-height: 1.65;
+    transform: rotate(3.8deg);
+    transition: transform .45s var(--ease);
+    box-shadow: 0 14px 26px -22px rgba(94, 58, 32, .85);
+  }
+  .stack-note span {
+    display: block; margin-bottom: 5px; font-size: 10px;
+    letter-spacing: .08em; opacity: .62;
+  }
+  .stack-note p { margin: 0; }
+
+  /* 美纹纸胶带，压在左上角 */
+  .stack-tape {
+    position: absolute; z-index: 3;
+    transition: transform .45s var(--ease);
+    top: -13px; left: 50%; width: 132px; height: 31px;
+    margin-left: -66px;
+    background-image:
+      repeating-linear-gradient(90deg, rgba(255, 255, 255, .34) 0 1px, rgba(255, 255, 255, 0) 1px 5px),
+      linear-gradient(180deg, rgba(241, 227, 201, .86), rgba(212, 190, 156, .94));
+    transform: rotate(-4.6deg);
+    clip-path: polygon(2% 3%, 97% 0, 100% 92%, 0 100%);
+    box-shadow: 0 3px 7px -4px rgba(90, 60, 30, .45);
+  }
+
+  /* 手盖的「存档」章 */
+  .stack-seal {
+    position: absolute; z-index: 3; right: -11px; top: -9px;
+    display: grid; place-items: center;
+    width: 62px; height: 62px; border-radius: 50%;
+    border: 2px solid rgba(194, 91, 57, .5);
+    box-shadow: inset 0 0 0 3px rgba(194, 91, 57, .1);
+    color: rgba(176, 80, 48, .8);
+    font-family: var(--font-display); font-size: 14px; letter-spacing: .06em;
+    transform: rotate(-12deg); opacity: .9;
+    transition: transform .45s var(--ease), opacity .45s var(--ease);
+    background: transparent;
+  }
+
+  @media (hover: hover) {
+    .paper-stack:hover .checkpoint { transform: rotate(-.5deg) translateY(-5px); }
+    .paper-stack:hover .stack-note { transform: rotate(5.6deg) translate(3px, 4px); }
+    .paper-stack:hover .stack-seal { transform: rotate(-7deg) scale(1.05); opacity: 1; }
+    .paper-stack:hover .stack-tape { transform: rotate(-4deg) translateY(-1px); }
+  }
+
+  /* 存档卡：不用插画，直接把「存下来的那段话」摆出来 */
+  .checkpoint {
+    position: relative; z-index: 2; margin: 0;
+    padding: clamp(20px, 3vw, 30px);
+    background: var(--white); border: 1px solid var(--line);
+    border-radius: 14px 10px 12px 8px; transform: rotate(-1.4deg);
+    transition: transform .45s var(--ease), box-shadow .45s var(--ease);
+    box-shadow: 0 22px 44px -30px rgba(94, 58, 32, .55),
+                0 2px 0 rgba(255, 255, 255, .9) inset;
+  }
+  .checkpoint::after {
+    content: ""; position: absolute; inset: 9px -7px -7px 11px;
+    border: 1px dashed #e3d5bf; border-radius: 16px; z-index: -1;
+  }
+  .cp-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding-bottom: 14px; border-bottom: 1px dashed var(--line-strong);
     font-size: 12px; color: var(--muted);
+  }
+  .cp-head b { color: var(--accent); font-weight: 600; }
+  .cp-row {
+    display: grid; grid-template-columns: 5.2em 1fr; gap: 10px; padding: 12px 0;
+    border-bottom: 1px dashed var(--line);
+  }
+  .cp-row dt { transform: rotate(-1deg); }
+  .cp-row:last-of-type { border-bottom: 0; }
+  .cp-row dt { font-size: 12px; color: var(--muted); }
+  .cp-row dd { margin: 0; font-size: 14px; color: var(--ink); line-height: 1.7; }
+  .cp-foot { margin: 10px 0 0; font-size: 12px; color: var(--muted); line-height: 1.7; }
+  .cp-tag {
+    display: inline-block; margin-top: 14px; padding: 1px 8px 2px; border-radius: 2px;
+    background: linear-gradient(100deg,
+      rgba(247, 215, 86, 0), rgba(247, 215, 86, .72) 8%,
+      rgba(247, 215, 86, .5) 92%, rgba(247, 215, 86, 0));
+    color: #5a4a1e; font-size: 11px; transform: rotate(-.6deg);
+  }
+
+  /* 我是谁 */
+  .author {
+    display: flex; gap: 20px; align-items: flex-start;
+    padding: clamp(20px, 3vw, 30px);
+    background: var(--paper-deep); border-radius: 14px;
+    margin-bottom: clamp(28px, 5vw, 48px);
+  }
+  .author-face {
+    flex: 0 0 auto; width: 56px; height: 56px; border-radius: 50%;
+    display: grid; place-items: center;
+    background: var(--accent-soft); color: var(--accent);
+    font-family: var(--font-display); font-size: 15px; letter-spacing: .02em;
+  }
+  .author-body { min-width: 0; }
+  .author-body p { margin: 0; font-size: 15px; line-height: 1.85; color: var(--ink-soft); }
+  .author-body p + p { margin-top: 8px; }
+  .author-body strong { color: var(--ink); }
+  @media (max-width: 560px) {
+    .author { flex-direction: column; gap: 14px; }
   }
 
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-    min-height: 46px; padding: 0 20px; border: 1px solid var(--ink); border-radius: 2px;
+    min-height: 46px; padding: 0 22px; border: 1px solid var(--ink); border-radius: 10px;
     background: transparent; color: var(--ink); text-decoration: none;
     font-size: 14px; font-weight: 600; cursor: pointer;
     transition: background .2s, color .2s, border-color .2s, transform .15s var(--ease);
   }
   .btn:active { transform: translateY(1px); }
-  .btn:hover { background: var(--ink); color: var(--paper); }
-  .btn-solid { background: var(--ink); color: var(--paper); }
-  .btn-solid:hover { background: #000; }
+  .btn:hover { background: var(--accent-soft); border-color: var(--accent); color: #8d4428; }
+  .btn-solid { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn-solid:hover { background: #a94c2e; color: #fff; }
+  .btn-accent { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn-accent:hover { background: #a94c2e; color: #fff; }
   .btn-line { background: transparent; }
   .btn-small { min-height: 36px; padding: 0 12px; font-size: 12px; }
   .btn:disabled { opacity: .45; cursor: wait; }
 
-  .section { padding: clamp(48px, 7vw, 84px) 0; border-top: 1px solid var(--line); }
+  .section { padding: clamp(48px, 7vw, 84px) 0; border-top: 1px dashed var(--line-strong); }
   .section-head { max-width: 680px; margin-bottom: clamp(24px, 4vw, 40px); }
   .section-head h2 {
     margin: 0 0 12px; font-size: clamp(1.6rem, 3.2vw, 2.4rem);
@@ -153,90 +328,38 @@
   }
   .section-head p { margin: 0; color: var(--muted); }
 
-  .ball-band { position: relative; padding: clamp(10px, 2vw, 22px) 0 clamp(16px, 2.6vw, 28px); }
-  .ball-head {
-    display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
-    padding-bottom: 8px;
-  }
-  .ball-title {
-    font-family: var(--font-mono); font-size: 10px; letter-spacing: .14em;
-    text-transform: uppercase; color: var(--muted);
-  }
-  .ball-shuffle {
-    border: 0; background: transparent; color: var(--muted); cursor: pointer;
-    font-family: var(--font-mono); font-size: 11px; text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-  .ball-shuffle:hover { color: var(--ink); }
-  .ball-field { position: relative; height: clamp(190px, 17vw, 250px); }
-  .bubble {
-    position: absolute; top: var(--top); left: var(--left);
-    width: var(--size); height: calc(var(--size) * var(--ratio, 1));
-    display: flex; align-items: center; justify-content: center;
-    border-radius: var(--radius, 50%); border: 1px solid var(--border, var(--line-strong));
-    background: var(--bg, var(--paper));
-    color: var(--fg, var(--ink)); cursor: pointer;
-    font-family: var(--font-mono); font-size: var(--fs);
-    letter-spacing: .02em; white-space: nowrap; padding: 0; overflow: hidden;
-    animation: var(--drift) var(--dur) var(--delay) ease-in-out infinite;
-    will-change: transform;
-    transition: filter .25s var(--ease);
-  }
-  .bubble:hover { filter: invert(1); }
-  .bubble:focus-visible { outline: 1px solid var(--ink); outline-offset: 3px; }
-  @keyframes drift-0 {
-    0%, 100% { transform: translate3d(0, 0, 0); }
-    25% { transform: translate3d(14px, -18px, 0); }
-    50% { transform: translate3d(26px, -2px, 0); }
-    75% { transform: translate3d(8px, 16px, 0); }
-  }
-  @keyframes drift-1 {
-    0%, 100% { transform: translate3d(0, 0, 0); }
-    25% { transform: translate3d(-12px, -16px, 0); }
-    50% { transform: translate3d(-22px, 2px, 0); }
-    75% { transform: translate3d(-6px, 18px, 0); }
-  }
-  @keyframes drift-2 {
-    0%, 100% { transform: translate3d(0, 0, 0); }
-    25% { transform: translate3d(8px, -22px, 0); }
-    50% { transform: translate3d(22px, -8px, 0); }
-    75% { transform: translate3d(4px, 12px, 0); }
-  }
-  @keyframes drift-3 {
-    0%, 100% { transform: translate3d(0, 0, 0); }
-    25% { transform: translate3d(-16px, -8px, 0); }
-    50% { transform: translate3d(-10px, 14px, 0); }
-    75% { transform: translate3d(10px, 18px, 0); }
-  }
-  @keyframes drift-4 {
-    0%, 100% { transform: translate3d(0, 0, 0); }
-    25% { transform: translate3d(18px, -6px, 0); }
-    50% { transform: translate3d(10px, 16px, 0); }
-    75% { transform: translate3d(-12px, 8px, 0); }
-  }
-  @keyframes drift-5 {
-    0%, 100% { transform: translate3d(0, 0, 0); }
-    25% { transform: translate3d(-6px, -20px, 0); }
-    50% { transform: translate3d(-20px, -4px, 0); }
-    75% { transform: translate3d(-2px, 14px, 0); }
-  }
-  .card.is-flash { background: var(--white); box-shadow: inset 0 0 0 2px var(--ink); }
+  .card.is-flash { background: var(--white); box-shadow: inset 0 0 0 2px var(--accent); }
   .how-grid {
     list-style: none; margin: 0; padding: 0; display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1px; background: var(--line); border: 1px solid var(--line);
+    gap: clamp(14px, 2vw, 22px); align-items: stretch;
   }
-  .how-step { display: flex; flex-direction: column; background: var(--paper); padding: clamp(18px, 3vw, 28px); }
-  .step-num { font-family: var(--font-mono); font-size: 11px; color: var(--muted); letter-spacing: .08em; }
-  .how-step img { width: 100%; max-height: 150px; object-fit: contain; object-position: left center; margin: 14px 0 18px; }
-  .how-step h3 { margin: 0 0 6px; font-size: 17px; line-height: 1.3; }
-  .how-step p { margin: 0; color: var(--muted); font-size: 14px; }
-  .how-example { margin-top: 28px; border: 1px solid var(--line); background: var(--white); }
+  /* 三张纸斜着贴上去，不是一张表格 */
+  .how-step {
+    display: flex; flex-direction: column;
+    background: var(--white); padding: clamp(20px, 3vw, 30px);
+    border-radius: 4px 7px 5px 6px;
+    box-shadow: 0 16px 30px -26px rgba(94, 58, 32, .8),
+                inset 0 0 0 1px rgba(231, 221, 203, .9);
+  }
+  .how-step:nth-child(1) { rotate: -.8deg; }
+  .how-step:nth-child(2) { rotate: .55deg; background: #fffcf4; }
+  .how-step:nth-child(3) { rotate: -.45deg; }
+  .step-num { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+  .step-num b {
+    display: inline-grid; place-items: center; width: 22px; height: 22px;
+    border-radius: 48% 52% 54% 46% / 56% 44% 56% 44%;
+    background: var(--accent-soft); color: #8d4428;
+    font-size: 11px; font-weight: 600; flex: 0 0 auto;
+    transform: rotate(-4deg);
+  }
+  .how-step h3 { margin: 0 0 6px; font-size: 17px; line-height: 1.35; }
+  .how-step p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.75; }
+  .how-example { margin-top: 28px; border: 1px solid var(--line); background: var(--white); border-radius: 12px; overflow: hidden; }
   .example-head {
     display: flex; align-items: center; justify-content: space-between; gap: 12px;
     padding: 12px 16px; border-bottom: 1px solid var(--line);
-    font-family: var(--font-mono); font-size: 10px; letter-spacing: .12em;
-    text-transform: uppercase; color: var(--muted);
+    font-size: 12px; color: var(--muted);
   }
   .how-example pre {
     margin: 0; padding: 18px 16px; overflow: auto;
@@ -260,28 +383,31 @@
     transition: background .2s var(--ease), color .2s var(--ease), border-color .2s var(--ease);
   }
   .chip:active, .choice:active { transform: translateY(1px); }
-  .chip.active { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+  .chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
   .recent {
     display: none; align-items: center; gap: 10px; flex-wrap: wrap;
     margin-bottom: 20px; padding: 12px 0;
     border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
   }
   .recent-label {
-    font-family: var(--font-mono); font-size: 10px; letter-spacing: .12em;
-    text-transform: uppercase; color: var(--muted);
+    font-size: 12px; color: var(--muted);
   }
   .recent-clear { border: 0; background: transparent; color: var(--muted); font-size: 11px; cursor: pointer; text-decoration: underline; }
 
   .grid {
     display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 1px; background: var(--line); border: 1px solid var(--line);
+    border-radius: 7px; overflow: hidden;
+    box-shadow: 0 18px 34px -30px rgba(94, 58, 32, .7);
   }
   .card {
     display: flex; flex-direction: column; min-height: 238px;
     padding: clamp(18px, 2.4vw, 26px); background: var(--paper);
-    transition: background .25s var(--ease);
+    transition: background .25s var(--ease), box-shadow .3s var(--ease);
   }
   .card:hover { background: var(--white); }
+  .card-icon { transition: transform .3s var(--ease); }
+  .card:hover .card-icon { transform: rotate(-7deg) scale(1.06); }
   .card h3 {
     text-decoration: underline; text-decoration-color: transparent;
     text-decoration-thickness: 1px; text-underline-offset: 5px;
@@ -289,17 +415,16 @@
   }
   @media (hover: hover) {
     .card { transition: background .25s var(--ease), transform .3s var(--ease); }
-    .card:hover { transform: translateY(-2px); }
+    .card:hover { box-shadow: inset 0 0 0 1px rgba(194, 91, 57, .28), 0 14px 30px -26px rgba(94, 58, 32, .9); }
     .card:hover h3 { text-decoration-color: currentColor; }
   }
   .card-top {
     display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
-    font-family: var(--font-mono); font-size: 10px; letter-spacing: .1em;
-    text-transform: uppercase; color: var(--muted);
+    font-size: 11px; color: var(--muted);
   }
   .card-icon {
     display: inline-block; width: 26px; height: 26px; margin-top: 18px;
-    background-color: var(--ink);
+    background-color: #a9764f;
     -webkit-mask: var(--icon) center / contain no-repeat;
     mask: var(--icon) center / contain no-repeat;
   }
@@ -307,22 +432,23 @@
   .card h3 { margin: 18px 0 8px; font-size: clamp(1.05rem, 1.5vw, 1.3rem); line-height: 1.25; letter-spacing: -.01em; }
   .card-desc { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
   .card-meta {
-    display: flex; gap: 12px; flex-wrap: wrap; margin: 16px 0 18px;
-    font-family: var(--font-mono); font-size: 10px; color: var(--muted); letter-spacing: .04em;
+    display: flex; gap: 12px; flex-wrap: wrap; margin: 14px 0 18px;
+    font-size: 11px; color: var(--muted);
   }
   .card-actions { display: flex; gap: 8px; margin-top: auto; }
   .card-actions .btn { flex: 1; }
   .card-featured {
-    grid-column: span 2; display: grid; grid-template-columns: 1.15fr .85fr;
-    gap: 20px; align-items: end; background: var(--ink); color: var(--paper);
+    grid-column: span 1; display: block;
+    background: linear-gradient(180deg, #f6e7d9 0%, #f0dcc9 100%);
+    color: var(--ink);
+    box-shadow: inset 0 0 0 1px #e6cdb6;
   }
-  .card-featured:hover { background: #000; }
-  .card-featured .card-top, .card-featured .card-desc, .card-featured .card-meta { color: #bdbdbd; }
-  .card-featured .btn { border-color: var(--paper); color: var(--paper); }
-  .card-featured .btn:hover { background: var(--paper); color: var(--ink); }
-  .card-featured .btn-solid { background: var(--paper); border-color: var(--paper); color: var(--ink); }
-  .card-featured .btn-solid:hover { background: var(--white); }
-  .feature-art { width: 100%; max-height: 210px; object-fit: contain; object-position: right bottom; align-self: end; }
+  .card-featured:hover { background: linear-gradient(180deg, #f8ece0 0%, #f3e2d2 100%); }
+  .card-featured .card-top, .card-featured .card-desc, .card-featured .card-meta { color: #7a5f4c; }
+  .card-featured .btn { border-color: var(--accent); color: var(--accent); }
+  .card-featured .btn:hover { background: var(--accent); color: #fff; }
+  .card-featured .btn-solid { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .card-featured .btn-solid:hover { background: #a94c2e; color: #fff; }
   .card-cta {
     grid-column: span 2; display: flex; flex-direction: column;
     justify-content: center; align-items: flex-start; min-height: 238px;
@@ -336,16 +462,27 @@
     margin-top: 16px; font-family: var(--font-mono); font-size: 11px;
     letter-spacing: .08em; text-transform: uppercase; color: var(--ink);
   }
+  .card-more {
+    grid-column: 1 / -1;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    width: 100%; padding: 18px 16px; border: 0; cursor: pointer;
+    background: var(--paper-deep); color: var(--ink-soft);
+    font-size: 13px; font-family: inherit;
+    transition: background .25s var(--ease), color .25s var(--ease);
+  }
+  .card-more:hover { background: var(--accent-soft); color: #8d4428; }
+  .card-more .cta-arrow { margin: 0; font-size: 12px; letter-spacing: 0; text-transform: none; color: inherit; }
   .card-empty {
     grid-column: 1 / -1; min-height: 260px; align-items: center; justify-content: center;
     text-align: center; background: var(--paper);
   }
-  .card-empty img { max-width: 170px; margin-bottom: 12px; }
   .card-empty h3 { margin-top: 0; }
 
   .quiz-panel {
     display: grid; gap: 24px; padding: clamp(18px, 3vw, 28px);
     border: 1px solid var(--line); background: var(--white);
+    border-radius: 5px 8px 6px 7px;
+    box-shadow: var(--paper-shadow);
   }
   .quiz-q strong { display: block; margin-bottom: 10px; font-size: 14px; }
   .choices { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -354,14 +491,14 @@
     color: var(--ink); padding: 9px 12px; font-size: 13px; cursor: pointer;
     transition: background .2s var(--ease), color .2s var(--ease), border-color .2s var(--ease);
   }
-  .choice.active { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+  .choice.active { background: var(--accent); border-color: var(--accent); color: #fff; }
   .result { display: none; padding-top: 18px; border-top: 1px solid var(--line); }
   .result.show { display: block; animation: result-in .45s var(--ease) both; }
   .result strong { font-size: 17px; }
   .result-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
 
-  .faq-list { border-top: 1px solid var(--line); }
-  .faq-item { border-bottom: 1px solid var(--line); }
+  .faq-list { border-top: 1px dashed var(--line-strong); }
+  .faq-item { border-bottom: 1px dashed var(--line-strong); }
   .faq-item summary {
     display: flex; align-items: center; justify-content: space-between; gap: 16px;
     padding: 18px 0; cursor: pointer; list-style: none; font-size: 15px; font-weight: 600;
@@ -378,9 +515,31 @@
     color: var(--muted); font-size: 13px;
   }
 
+  .why-card {
+    padding: clamp(22px, 3vw, 34px);
+    border: 1px solid var(--line); background: var(--white);
+    border-radius: 6px 9px 5px 8px;
+    box-shadow: var(--paper-shadow);
+  }
+  .why-card h2 { margin: 0 0 10px; font-size: clamp(1.3rem, 2.2vw, 1.8rem); line-height: 1.3; font-family: var(--font-display); }
+  .why-card > p { margin: 0 0 22px; max-width: 46em; color: var(--muted); font-size: 14px; line-height: 1.85; }
+  .why-list {
+    list-style: none; margin: 0; padding: 0;
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 24px;
+  }
+  .why-list li { font-size: 14px; color: var(--ink-soft); line-height: 1.75; }
+  .why-list b { display: block; margin-bottom: 4px; color: var(--ink); font-size: 14px; }
+  .why-more { margin: 22px 0 0; font-size: 13px; }
+  .why-more a { color: var(--accent); }
+  @media (max-width: 760px) {
+    .why-list { grid-template-columns: 1fr; gap: 14px; }
+  }
+
   .portable {
     display: flex; align-items: center; justify-content: space-between; gap: 24px;
     padding: clamp(22px, 3vw, 34px); border: 1px solid var(--line); background: var(--white);
+    border-radius: 6px 9px 5px 8px;
+    box-shadow: var(--paper-shadow);
   }
   .portable h2 { margin: 0 0 8px; font-size: clamp(1.3rem, 2.2vw, 1.8rem); line-height: 1.25; }
   .portable p { margin: 0; max-width: 48em; color: var(--muted); font-size: 14px; }
@@ -389,29 +548,43 @@
     .portable { flex-direction: column; align-items: flex-start; }
     .portable .btn { width: 100%; }
   }
-  .site-foot { padding: clamp(40px, 6vw, 64px) 0 calc(28px + env(safe-area-inset-bottom)); background: var(--black); color: #d8d8d8; }
+  .site-foot {
+    position: relative; margin-top: 24px;
+    padding: clamp(44px, 6vw, 68px) 0 calc(28px + env(safe-area-inset-bottom));
+    background: var(--paper-deep); color: var(--ink-soft);
+  }
+  /* 撕纸边：页脚像被人从本子上撕下来 */
+  .site-foot::before {
+    content: ""; position: absolute; left: 0; right: 0; top: -9px; height: 9px;
+    background-image:
+      linear-gradient(135deg, transparent 50%, var(--paper-deep) 50%),
+      linear-gradient(45deg, transparent 50%, var(--paper-deep) 50%);
+    background-size: 18px 18px, 18px 18px;
+    background-position: 0 100%, 9px 100%;
+    background-repeat: repeat-x;
+  }
   .foot-grid {
     display: grid; grid-template-columns: 1.2fr .8fr; gap: 32px;
-    padding-bottom: 32px; border-bottom: 1px solid #2a2a2a;
+    padding-bottom: 32px; border-bottom: 1px solid var(--line);
   }
-  .foot-brand .brand-mark { background: var(--paper); color: var(--ink); }
-  .foot-brand .brand-text { color: var(--paper); }
-  .foot-brand .brand-text small { color: #8c8c8c; }
-  .foot-brand p { max-width: 32em; margin: 16px 0 0; color: #9a9a9a; font-size: 13px; }
+  .foot-brand .brand-mark { background: var(--accent); color: #fff; }
+  .foot-brand .brand-text { color: var(--ink); }
+  .foot-brand .brand-text small { color: var(--muted); }
+  .foot-brand p { max-width: 32em; margin: 16px 0 0; color: var(--muted); font-size: 13px; line-height: 1.8; }
   .foot-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 24px; font-size: 13px; align-content: start; }
-  .foot-links a { color: #bdbdbd; text-decoration: none; }
-  .foot-links a:hover { color: var(--paper); }
+  .foot-links a { color: var(--ink-soft); text-decoration: none; }
+  .foot-links a:hover { color: var(--accent); }
   .foot-bottom {
     display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-    padding-top: 20px; font-family: var(--font-mono); font-size: 10px;
-    letter-spacing: .03em; color: #8c8c8c;
+    padding-top: 20px; font-size: 11px;
+    color: var(--muted);
   }
-  .foot-bottom a { color: #bdbdbd; }
+  .foot-bottom a { color: var(--muted); }
 
   .toast {
     position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); z-index: 50;
     transform: translate(-50%, 16px); max-width: 92vw;
-    padding: 11px 16px; border: 1px solid #333; border-radius: 2px;
+    padding: 11px 16px; border: 1px solid #4a3a2c; border-radius: 10px;
     background: var(--ink); color: var(--paper); font-size: 13px;
     opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s;
   }
@@ -481,14 +654,22 @@
     .head-nav .head-gh { display: none; }
     .brand-text small { display: none; }
     .hero { padding-top: 36px; }
-    .hero h1 { font-size: clamp(2.25rem, 11vw, 3.2rem); }
+    .hero h1 { font-size: clamp(1.85rem, 8.3vw, 3rem); }
+    .hero::before { display: none; }
+    .head-nav { gap: 14px; }
+    .head-nav a:nth-child(3), .head-nav a:nth-child(4) { display: none; }
+    .head-nav .head-gh { padding-left: 14px; }
+    .paper-stack { padding: 16px 14px 34px 6px; }
+    .stack-note { width: 58%; padding: 9px 11px 11px; font-size: 10.5px; right: -6px; bottom: -20px; }
+    .how-step:nth-child(1), .how-step:nth-child(2), .how-step:nth-child(3) { rotate: 0deg; }
+    .how-step { box-shadow: inset 0 0 0 1px rgba(231, 221, 203, .95); }
+    .stack-tape { width: 92px; height: 25px; left: 26px; top: -11px; margin-left: 0; }
+    .stack-seal { width: 50px; height: 50px; font-size: 12px; right: -4px; top: -20px; }
     .hero-actions .btn { flex: 1 1 140px; }
     .grid { grid-template-columns: 1fr; }
     .card-featured { grid-column: span 1; grid-template-columns: 1fr; }
-    .feature-art { max-height: 150px; }
     .card { min-height: 0; }
     .card-cta { grid-column: span 1; min-height: 0; }
-    .how-step img { max-height: 120px; }
     .foot-links { grid-template-columns: 1fr 1fr; }
     .foot-bottom { flex-direction: column; gap: 6px; }
     .plan { grid-template-columns: 1fr; gap: 10px; }
@@ -534,7 +715,6 @@
     :root { --max: 1480px; }
     .shell { width: min(var(--max), calc(100% - 120px)); }
     .hero h1 { font-size: clamp(3rem, 4.8vw, 5rem); }
-    .how-step img { max-height: 170px; }
   }
   @media (min-width: 2200px) {
     :root { --max: 1640px; }
@@ -564,97 +744,119 @@
   <div class="shell head-inner">
     <a class="brand" href="./" aria-label="一事一练 首页">
       <span class="brand-mark" aria-hidden="true">一</span>
-      <span class="brand-text">一事一练<small>AI 长期陪练</small></span>
+      <span class="brand-text">一事一练<small>给 AI 加个记性</small></span>
     </a>
     <nav class="head-nav" aria-label="主导航">
       <a href="#how">怎么用</a>
-      <a href="#scenarios">练点</a>
-      <a href="transfer.html">换 AI</a>
-      <a href="#faq">FAQ</a>
+      <a href="#scenarios">挑一件</a>
+      <a href="transfer.html">换个 AI</a>
+      <a href="#faq">你可能会问</a>
       <a class="head-gh" href="https://github.com/TuxLin123233/json-prompt-form" target="_blank" rel="noopener">GitHub</a>
     </nav>
+    <span class="read-bar" aria-hidden="true"></span>
   </div>
 </header>
 
 <main id="main">
   <section class="hero shell" aria-labelledby="hero-title">
     <div data-reveal>
-      <p class="eyebrow">AI 长期陪练模板</p>
-      <h1 id="hero-title">让 AI 陪你<br>练成一件事</h1>
-      <p class="hero-lead">不用安装，不用写代码。选一个练点复制给 AI，聊完说「存档」，下次把 JSON 贴回来，就能接着上次继续练。</p>
+      <p class="eyebrow">一个还在念书的人做的小东西</p>
+      <h1 id="hero-title">我总是<em>三天热度</em>，<br>所以给自己做了这个</h1>
+      <p class="hero-lead">它不聪明，只做一件事：<strong>给我留一个「练到哪了」的存档</strong>。<br>会话聊久了会变慢、会跑偏、还会不小心删掉。所以每次聊完存一句话，下次开个新会话贴回去，从头接着来，不用再解释一遍。</p>
       <div class="hero-actions">
-        <a class="btn btn-solid" href="#how">看怎么用</a>
-        <a class="btn btn-line" href="#scenarios">选一个练点</a>
+        <a class="btn btn-accent" href="#scenarios">挑一件我想练的事</a>
+        <a class="btn btn-line" href="#how">先看它长什么样</a>
       </div>
-      <p class="hero-note">60 个练点 · 手机优先 · 存档只在你自己手里</p>
+      <p class="hero-note">不注册 · 不收费 · 不上传。所谓「记忆」，就是一段你自己保存的文字。</p>
+      <p class="hero-sticky">练不下去的时候，别重头开始，把上次那段贴回来就行。</p>
     </div>
-    <figure class="hero-art" data-reveal style="--delay:120ms">
-      <img src="assets/illustrations/hero.svg" alt="一个人坐在桌前，整理一件事的练习进度" width="960" height="719" loading="eager">
-      <figcaption>把一件事，拆成每天能练的一步。</figcaption>
-    </figure>
+    <div class="paper-stack" data-reveal style="--delay:120ms">
+      <div class="checkpoint" aria-label="存档示例">
+        <div class="cp-head"><b>存档 · 12 月 5 日</b><span>第 3 次</span></div>
+        <dl style="margin:0">
+          <div class="cp-row"><dt>练到哪了</dt><dd>考研英语，第三章第 4 句</dd></div>
+          <div class="cp-row"><dt>卡在哪</dt><dd>长难句拆不开，一看就想跳过</dd></div>
+          <div class="cp-row"><dt>明天从这</dt><dd>先做 2 句，每句 5 分钟</dd></div>
+        </dl>
+        <span class="cp-tag">这段大约 200 字，存备忘录就够</span>
+        <p class="cp-foot">下次开个新对话，把它贴回去，AI 就从第 4 句接着来。</p>
+      </div>
+      <div class="stack-note" aria-hidden="true">
+        <span>12 月 3 日 · 第 2 次</span>
+        <p>昨天只练了两句，今天不想动了。</p>
+      </div>
+      <span class="stack-tape" aria-hidden="true"></span>
+      <span class="stack-seal" aria-hidden="true">存档</span>
+    </div>
   </section>
 
-  <section class="ball-band shell" aria-label="练点球云">
-    <div class="ball-head">
-      <span class="ball-title">60 个练点 · 点一个开始</span>
-      <button class="ball-shuffle" id="ball-shuffle" type="button">换一批</button>
+  <section class="shell" aria-labelledby="author-title">
+    <div class="author" id="who" data-reveal>
+      <div class="author-face" aria-hidden="true">Tux</div>
+      <div class="author-body">
+        <h2 id="author-title" style="margin:0 0 8px;font-size:17px;font-family:var(--font-display);">我是 Tux，一个还在念书的独立开发者。</h2>
+        <p>这东西最早是给我自己做的。我在练英语口语，每次打开 AI 都要从头解释「我基础一般、怕开口、每天只有十分钟」，讲到第三遍我就不想练了。</p>
+        <p>现在这里有 60 个场景，一半是我自己在练的，一半是朋友在练的。更新不快，但会一直更新。</p>
+      </div>
     </div>
-    <div class="ball-field" id="ball-field"></div>
   </section>
+
+
 
   <section class="section shell" id="how" aria-labelledby="how-title">
     <div class="section-head" data-reveal>
-      <p class="eyebrow">60 秒上手</p>
-      <h2 id="how-title">第一次用，只需要三步</h2>
-      <p>打开你常用的网页版 AI 就行。DeepSeek、豆包、ChatGPT 都可以。</p>
+      <p class="eyebrow">其实就三步</p>
+      <h2 id="how-title">怎么用</h2>
+      <p>打开你平时用的那个 AI 就行，DeepSeek、豆包、ChatGPT 都认得这段话。</p>
     </div>
     <ol class="how-grid">
       <li class="how-step" data-reveal>
-        <span class="step-num">01</span>
-        <img src="assets/illustrations/step-copy.svg" alt="" width="960" height="775" loading="lazy">
-        <h3>复制模板</h3>
-        <p>在下面选一个练点，点「复制模板」，把整份 JSON 发给 AI。</p>
+        <span class="step-num"><b>1</b>先挑一件</span>
+        <h3>复制那段话</h3>
+        <p>在下面挑一件你最近在较劲的事，点「复制模板」，整段发给 AI。</p>
       </li>
       <li class="how-step" data-reveal style="--delay:80ms">
-        <span class="step-num">02</span>
-        <img src="assets/illustrations/step-save.svg" alt="" width="793" height="800" loading="lazy">
-        <h3>说「存档」</h3>
-        <p>聊完对 AI 说「存档」，它会输出一段 JSON。整段复制，保存到笔记里。</p>
+        <span class="step-num"><b>2</b>再说一句你的情况</span>
+        <h3>聊完说「存档」</h3>
+        <p>它会给你一段纯文字。整段复制，存进备忘录或微信收藏。</p>
       </li>
       <li class="how-step" data-reveal style="--delay:160ms">
-        <span class="step-num">03</span>
-        <img src="assets/illustrations/step-resume.svg" alt="" width="744" height="800" loading="lazy">
-        <h3>下次贴回来</h3>
-        <p>开场告诉 AI 今天几号，再贴上次的存档，就能接着来。</p>
+        <span class="step-num"><b>3</b>明天接着来</span>
+        <h3>把那段贴回去</h3>
+        <p>开头说一句今天是几号，再贴上次存的那段，它就接上了。</p>
       </li>
     </ol>
     <div class="how-example" data-reveal>
       <div class="example-head">
-        <span>第一次开场可以这样发</span>
+        <span>第一次可以这样发（照抄就行）</span>
         <button class="btn btn-line btn-small" id="copy-example" type="button">复制这段</button>
       </div>
       <pre><code>&lt;把复制的模板整份粘贴在这里&gt;
 
-今天是 2026-11-21。我的情况是：……</code></pre>
+今天是 12 月 5 号。我的情况是：我在准备考研，
+英语基础一般，每天只有十分钟，长难句一直卡着。</code></pre>
     </div>
   </section>
 
   <section class="section shell" id="portable" aria-labelledby="portable-title">
-    <div class="portable" data-reveal>
-      <div>
-        <p class="eyebrow">存档 · 跨 AI 续接</p>
-        <h2 id="portable-title">换一个 AI，记忆不丢</h2>
-        <p>存档是纯文本 JSON，不属于任何一个平台。换模型时把存档贴过去，功能、记忆和训练计划都还在。</p>
-      </div>
-      <a class="btn btn-line" href="transfer.html">看换 AI 演示</a>
+    <div class="why-card" data-reveal>
+      <p class="eyebrow">为什么要存一段话</p>
+      <h2 id="portable-title">一个会话聊久了，就不太靠得住了</h2>
+      <p>不是 AI 记性差，是一个对话拖太长，它容易开始编、开始变慢、开始把前面说的忘掉；有时候手一滑，还把整个对话删了。存一段文字，等于给自己留个存档点：随时开个新会话，贴回去，接着练。</p>
+      <ul class="why-list">
+        <li><b>聊久了会跑偏</b>越往后它越容易自己编，回答也开始不像刚才那个人。</li>
+        <li><b>越聊越慢</b>长对话加载费劲，等你打完字它还在转圈。</li>
+        <li><b>删了就没了</b>手滑删掉、换设备、换账号，之前的进度全丢。</li>
+      </ul>
+      <p class="why-more">所以每次聊完，存一句话就够。换个 AI 也行 → <a href="transfer.html">看个演示</a></p>
     </div>
   </section>
 
   <section class="section shell" id="scenarios" aria-labelledby="scenarios-title">
     <div class="section-head" data-reveal>
-      <p class="eyebrow">60 个练点</p>
-      <h2 id="scenarios-title">选一件你想练的事</h2>
-      <p>每个练点都会根据你的真实情况调整功能，并标出练什么能力、建议节奏和过关标准。点「预览」可以看到训练计划。</p>
+      <p class="eyebrow">挑一件</p>
+      <h2 id="scenarios-title">你最近在为什么事较劲</h2>
+      <p>别挑「应该练」的，挑那件你今晚真的会想一下的。点「预览」能看到每天练什么、怎么算练到位。</p>
     </div>
     <div class="scenario-tools" data-reveal>
       <input class="search" id="search" type="search" placeholder="搜索：焦虑、存钱、论文、健身…" autocomplete="off" aria-label="搜索场景">
@@ -670,9 +872,9 @@
 
   <section class="section shell" id="quiz" aria-labelledby="quiz-title">
     <div class="section-head" data-reveal>
-      <p class="eyebrow">不确定选哪个</p>
-      <h2 id="quiz-title">回答两个问题，给你一个建议</h2>
-      <p>只是建议。你也可以直接浏览上面的全部场景。</p>
+      <p class="eyebrow">挑不出来</p>
+      <h2 id="quiz-title">那你回答我两句</h2>
+      <p>我给个建议，最后还得你自己挑。</p>
     </div>
     <div class="quiz-panel" data-reveal>
       <div class="quiz-q">
@@ -703,34 +905,26 @@
 
   <section class="section shell" id="faq" aria-labelledby="faq-title">
     <div class="section-head" data-reveal>
-      <p class="eyebrow">使用说明</p>
-      <h2 id="faq-title">几个常见问题</h2>
-      <p>还有问题，可以看完整的 FAQ 或项目说明。</p>
+      <p class="eyebrow">你可能会问</p>
+      <h2 id="faq-title">三个最常被问的</h2>
+      <p>其他都在 <a href="FAQ.md">完整 FAQ</a> 里。</p>
     </div>
     <div class="faq-list" data-reveal>
-      <details class="faq-item">
-        <summary>AI 只输出了一半怎么办？</summary>
-        <p>回复「继续」，让它分段发完；或者直接说「请输出完整存档 JSON」。</p>
+      <details class="faq-item" open>
+        <summary>为什么要我自己存一段话？</summary>
+        <p>因为一个会话聊久了会变慢、会开始自己编、也可能被手滑删掉，换设备更是全没。存一段文字等于留个存档点：下次开个新对话，贴回去就能接着练。要帮你存就得有账号和服务器，还要碰你的隐私，现在这样它只躺在你备忘录里。</p>
       </details>
       <details class="faq-item">
-        <summary>换一个 AI 还能用吗？</summary>
-        <p>能。存档是纯文本 JSON，任何能读长文本的模型都能续接。不同模型表现会有差异。</p>
+        <summary>这真的有用吗？我自己也不确定</summary>
+        <p>它治不了拖延，也不能替你做。它能做的是：你第二天打开 AI，不用再把背景讲一遍，也不用在一个越来越慢的旧对话里硬撑。省下的是那几分钟——很多人就死在这几分钟上。如果你连贴一段文字都懒得做，那它对你没用，别勉强。</p>
       </details>
       <details class="faq-item">
-        <summary>为什么每次都要贴存档？</summary>
-        <p>网页版 AI 在不同会话之间不共享记忆，也读不到你的本地文件。存档由你保管，也保护隐私。</p>
-      </details>
-      <details class="faq-item">
-        <summary>模板更新了，旧存档还能用吗？</summary>
-        <p>能。把当前模板和旧存档一起贴给 AI，它会按 compatibility.updates 自动升级，只补齐或改名，不覆盖你已有的内容。</p>
-      </details>
-      <details class="faq-item">
-        <summary>存档安全吗？</summary>
-        <p>存档只在你手里，不上传、不联网、不依赖账号。可能包含隐私，请自己妥善保管。</p>
+        <summary>AI 说到一半停了怎么办？</summary>
+        <p>回一句「继续」就行，或者直接说「请输出完整存档」。这也是长对话常见的毛病——干脆开个新的，把存档贴过去，通常更顺。</p>
       </details>
     </div>
     <div class="safety" data-reveal>
-      这是陪伴和自我管理工具，不做医疗、心理、法律、投资等专业诊断。遇到严重情绪危机，请立刻联系当地急救或心理危机热线，或告诉身边可信任的人。
+      这是陪伴和自我管理的小工具，不做医疗、心理、法律、投资方面的诊断。如果你正处在很难的时刻，请立刻联系当地急救或心理危机热线，也告诉一个身边的人。
     </div>
   </section>
 </main>
@@ -740,26 +934,23 @@
     <div class="foot-brand">
       <a class="brand" href="#top" aria-label="回到顶部">
         <span class="brand-mark" aria-hidden="true">一</span>
-        <span class="brand-text">一事一练<small>AI 长期陪练</small></span>
+        <span class="brand-text">一事一练<small>自己也在用</small></span>
       </a>
-      <p>一次只练一件事，让 AI 陪你练下去。模板复制走，存档自己留着。</p>
+      <p>一次只练一件事。模板可以复制走，练到哪了，你自己留着。<br>
+        一个人做的，更新不快，出错难免。写错了、用着别扭、想加一个场景，都可以去开 issue 骂我，我会回。</p>
     </div>
     <nav class="foot-links" aria-label="页脚导航">
       <a href="#how">怎么用</a>
-      <a href="#scenarios">全部练点</a>
+      <a href="#scenarios">全部场景</a>
       <a href="week.html">本周练习卡</a>
-      <a href="transfer.html">换 AI 续接</a>
-      <a href="builder.html">自定义生成器</a>
-      <a href="checker.html">存档检查器</a>
+      <a href="transfer.html">换个 AI</a>
       <a href="FAQ.md">完整 FAQ</a>
-      <a href="README.md">项目说明</a>
-      <a href="https://github.com/TuxLin123233/json-prompt-form" target="_blank" rel="noopener">GitHub</a>
-      <a href="LICENSE">MIT License</a>
+      <a href="https://github.com/TuxLin123233/json-prompt-form/issues" target="_blank" rel="noopener">说点什么 / 开 issue</a>
     </nav>
   </div>
   <div class="shell foot-bottom" data-reveal style="--delay:80ms">
-    <span>© 2026 LinSifan. All rights reserved.</span>
-    <span>插画来自 <a href="https://undraw.co/illustrations" target="_blank" rel="noopener">unDraw</a> · 图标来自 <a href="https://lucide.dev" target="_blank" rel="noopener">Lucide</a>（ISC）· 均已改为灰白配色</span>
+    <span>© 2026 LinSifan</span>
+    <span>图标 <a href="https://lucide.dev" target="_blank" rel="noopener">Lucide</a>（ISC）· 已改暖色</span>
   </div>
 </footer>
 
@@ -867,6 +1058,7 @@ let activeCat = "全部";
 let quizCat = null;
 let quizMin = null;
 let query = "";
+let expanded = false;
 
 const grid = document.getElementById("grid");
 const chips = document.getElementById("chips");
@@ -876,7 +1068,7 @@ const recentWrap = document.getElementById("recent-wrap");
 const recent = document.getElementById("recent");
 const resultBox = document.getElementById("result");
 
-const exampleText = "<把复制的模板整份粘贴在这里>\n\n今天是 2026-11-21。我的情况是：……";
+const exampleText = "<把复制的模板整份粘贴在这里>\n\n今天是 12 月 5 号。我的情况是：我在准备考研，英语基础一般，每天只有十分钟，长难句一直卡着。";
 
 function showToast(msg, isError) {
   toast.textContent = msg;
@@ -902,7 +1094,6 @@ function cardHTML(s, i) {
           <button class="btn btn-line btn-small" type="button" data-view="${s.file}">预览</button>
         </div>
       </div>
-      <img class="feature-art" src="assets/illustrations/feature.svg" alt="" loading="lazy">
     </article>`;
   }
   const slug = s.file.replace(/\.json$/, "");
@@ -928,9 +1119,14 @@ function ctaHTML() {
   </a>`;
 }
 
+function moreHTML(rest) {
+  return `<button class="card-more" id="show-all" type="button" data-reveal>
+    <span>还有 ${rest} 个场景</span><span class="cta-arrow">全部展开 →</span>
+  </button>`;
+}
+
 function emptyHTML() {
   return `<div class="card card-empty">
-    <img src="assets/illustrations/empty.svg" alt="" loading="lazy">
     <h3>没有找到这个场景</h3>
     <p class="card-desc">换个关键词，或者用自定义生成器做一个。</p>
     <div class="card-actions"><a class="btn btn-line btn-small" href="builder.html">自定义生成器</a></div>
@@ -945,8 +1141,13 @@ function render() {
     return inCat && (!q || hay.includes(q));
   });
   const fullList = activeCat === "全部" && !q;
+  const LIMIT = 9;
+  const showAll = fullList && expanded;
+  const shown = fullList && !expanded ? list.slice(0, LIMIT) : list;
   grid.innerHTML = list.length
-    ? list.map(cardHTML).join("") + (fullList ? ctaHTML() : "")
+    ? shown.map(cardHTML).join("")
+      + (fullList && !expanded ? moreHTML(list.length - LIMIT) : "")
+      + (showAll ? ctaHTML() : "")
     : emptyHTML();
   observeReveals(grid);
 }
@@ -986,12 +1187,14 @@ chips.addEventListener("click", e => {
   const btn = e.target.closest(".chip");
   if (!btn) return;
   activeCat = btn.dataset.cat;
+  expanded = false;
   renderChips();
   render();
 });
 
 search.addEventListener("input", () => {
   query = search.value;
+  expanded = false;
   render();
 });
 
@@ -1050,6 +1253,11 @@ document.getElementById("copy-example").addEventListener("click", async () => {
 });
 
 document.addEventListener("click", async e => {
+  if (e.target.closest("#show-all")) {
+    expanded = true;
+    render();
+    return;
+  }
   const copyBtn = e.target.closest("[data-copy]");
   const viewBtn = e.target.closest("[data-view]");
   if (copyBtn) {
@@ -1137,129 +1345,7 @@ window.addEventListener("scroll", () => {
   document.querySelector(".site-head").classList.toggle("is-scrolled", window.scrollY > 8);
 }, { passive: true });
 
-const ballField = document.getElementById("ball-field");
-const ballShuffle = document.getElementById("ball-shuffle");
-const BALL_SHORT = {
-  "ADHD 支持": "ADHD",
-  "论文毕设": "论文", "项目推进": "项目", "学车考驾照": "学车",
-  "亲子沟通": "亲子", "情绪化进食": "进食", "情绪支持": "情绪",
-  "自我关怀": "关怀", "社交焦虑": "社交", "失恋恢复": "失恋",
-  "陪写作业": "陪写", "职场沟通": "职场", "职场新人": "新人",
-  "恋爱沟通": "恋爱", "家庭分工": "家务", "友情维护": "友情",
-  "升职述职": "升职", "团队管理": "团队", "自由职业": "自由",
-  "绘画练习": "绘画", "唱歌练习": "唱歌", "练字书法": "练字",
-  "旅行规划": "旅行", "独居生活": "独居", "植物养护": "植物",
-  "健康饮食": "饮食", "早起晨间": "早起", "整理收纳": "整理",
-  "乐器练习": "乐器", "编程学习": "编程", "学做饭": "做饭",
-  "正念练习": "正念", "日记觉察": "日记", "照护者支持": "照护",
-  "戒烟戒糖": "戒烟", "徒步户外": "徒步", "护眼用眼": "护眼",
-  "时间管理": "时间", "语言学习": "语言", "留学申请": "留学"
-};
 
-const CAT_TONE = {
-  "学习": { bg: "#ffffff", fg: "#111111", border: "#c9c9c9" },
-  "健康": { bg: "#ececec", fg: "#111111", border: "#bcbcbc" },
-  "生活": { bg: "#dedede", fg: "#111111", border: "#b0b0b0" },
-  "情绪": { bg: "#cfcfcf", fg: "#111111", border: "#a3a3a3" },
-  "职业": { bg: "#bcbcbc", fg: "#111111", border: "#969696" },
-  "创作": { bg: "#a8a8a8", fg: "#111111", border: "#868686" },
-  "关系": { bg: "#919191", fg: "#111111", border: "#747474" },
-  "效率": { bg: "#6e6e6e", fg: "#f4f4f4", border: "#575757" },
-  "兴趣": { bg: "#2c2c2c", fg: "#f4f4f4", border: "#2c2c2c" }
-};
-
-function ballRadius() {
-  const r = () => (30 + Math.round(Math.random() * 40)) + "%";
-  return `${r()} ${r()} ${r()} ${r()} / ${r()} ${r()} ${r()} ${r()}`;
-}
-
-function ballLabel(name) {
-  if (BALL_SHORT[name]) return BALL_SHORT[name];
-  return name.length > 3 ? name.slice(0, 2) : name;
-}
-
-function renderBalls() {
-  if (!ballField) return;
-  const mobile = window.matchMedia("(max-width: 700px)").matches;
-  const count = mobile ? 8 : (window.innerWidth < 1100 ? 14 : 18);
-  const cols = mobile ? 4 : (count === 14 ? 7 : 9);
-  const rows = Math.ceil(count / cols);
-  const groups = new Map();
-  SCENARIOS.forEach(item => {
-    if (!groups.has(item.cat)) groups.set(item.cat, []);
-    groups.get(item.cat).push(item);
-  });
-  const cats = [...groups.keys()];
-  for (let i = cats.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [cats[i], cats[j]] = [cats[j], cats[i]];
-  }
-  const picks = [];
-  let round = 0;
-  while (picks.length < count) {
-    let added = false;
-    for (const cat of cats) {
-      const list = groups.get(cat);
-      const item = list[round % list.length];
-      if (item && !picks.includes(item)) {
-        picks.push(item);
-        added = true;
-        if (picks.length >= count) break;
-      }
-    }
-    round += 1;
-    if (!added) break;
-  }
-  for (let i = picks.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [picks[i], picks[j]] = [picks[j], picks[i]];
-  }
-  ballField.innerHTML = picks.map((scenario, i) => {
-    const size = 44 + Math.round(Math.random() * 32);
-    const col = i % cols;
-    const row = Math.floor(i / cols);
-    const left = 3 + col * (94 / cols) + (Math.random() * 3 - 1.5);
-    const top = 6 + row * (78 / rows) + (Math.random() * 6 - 3);
-    const dur = (12 + Math.random() * 8).toFixed(1) + "s";
-    const delay = (Math.random() * 6).toFixed(1) + "s";
-    const drift = "drift-" + Math.floor(Math.random() * 6);
-    const radius = ballRadius();
-    const ratio = (0.86 + Math.random() * 0.26).toFixed(2);
-    const fs = Math.max(9, Math.round(size * 0.14));
-    const tone = CAT_TONE[scenario.cat || scenario.category] || CAT_TONE["生活"];
-    return `<button class="bubble" type="button" data-file="${scenario.file}"
-      style="--size:${size}px;--left:${left.toFixed(1)}%;--top:${top.toFixed(1)}%;--dur:${dur};--delay:${delay};--drift:${drift};--radius:${radius};--ratio:${ratio};--fs:${fs}px;--bg:${tone.bg};--fg:${tone.fg};--border:${tone.border}"
-      aria-label="开始练：${scenario.name}" title="${scenario.name}">${ballLabel(scenario.name)}</button>`;
-  }).join("");
-}
-
-if (ballShuffle) ballShuffle.addEventListener("click", renderBalls);
-
-if (ballField) {
-  ballField.addEventListener("click", e => {
-    const btn = e.target.closest(".bubble");
-    if (!btn) return;
-    const file = btn.dataset.file;
-    activeCat = "全部";
-    query = "";
-    if (search.value) search.value = "";
-    renderChips();
-    render();
-    requestAnimationFrame(() => {
-      const card = document.querySelector('#grid [data-file="' + file + '"]');
-      if (!card) return;
-      card.scrollIntoView({ behavior: "smooth", block: "center" });
-      card.classList.add("is-flash");
-      setTimeout(() => card.classList.remove("is-flash"), 1800);
-    });
-  });
-}
-
-renderBalls();
-window.addEventListener("resize", () => {
-  clearTimeout(renderBalls._t);
-  renderBalls._t = setTimeout(renderBalls, 300);
-}, { passive: true });
 
 renderChips();
 render();
@@ -1271,6 +1357,28 @@ if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("sw.js").catch(() => {});
   });
 }
+
+/* 阅读进度：一条陶红色的线 */
+(function () {
+  var bar = document.querySelector(".read-bar");
+  if (!bar) return;
+  var raf = 0;
+  function upd() {
+    raf = 0;
+    var el = document.documentElement;
+    var max = el.scrollHeight - el.clientHeight;
+    var p = max > 0 ? el.scrollTop / max : 0;
+    if (p < 0) p = 0;
+    if (p > 1) p = 1;
+    bar.style.width = (p * 100).toFixed(2) + "%";
+    bar.style.opacity = p > 0.008 ? ".6" : "0";
+  }
+  addEventListener("scroll", function () {
+    if (!raf) raf = requestAnimationFrame(upd);
+  }, { passive: true });
+  addEventListener("resize", upd);
+  upd();
+})();
 </script>
 </body>
 </html>
