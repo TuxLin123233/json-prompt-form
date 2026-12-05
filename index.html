@@ -684,8 +684,9 @@
     .plan { grid-template-columns: 1fr; gap: 10px; }
     .modal-body { max-height: 68vh; }
     .modal-head { align-items: flex-start; }
-    .modal-actions { width: 100%; }
-    .modal-actions .btn { flex: 1; }
+    .modal-head strong { width: 100%; }
+    .modal-actions { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .modal-actions .btn { width: 100%; min-height: 42px; padding: 0 10px; white-space: nowrap; }
   }
   @media (max-width: 420px) {
     .head-nav a[href="#faq"] { display: none; }
