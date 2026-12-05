@@ -18,6 +18,7 @@
     --ink: #2e2823; --ink-soft: #4a4238; --muted: #7a7066;
     --line: #e7ddcb; --line-strong: #d3c6ae; --black: #241f1b;
     --accent: #c25b39; --accent-soft: #f3e3d8;
+    --jade: #2f6152; --jade-soft: #e6ede8; --jade-ink: #1e463a;
     --marker: #f7d756; --note: #f7e7a6;
     --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.14'/%3E%3C/svg%3E");
     --paper-shadow: 0 18px 40px -30px rgba(94, 58, 32, .55);
@@ -68,6 +69,15 @@
   .hero h1 { margin: 0 0 22px; font-family: var(--font-display); font-weight: 600; font-size: clamp(2rem, 3.9vw, 3.1rem); line-height: 1.18; letter-spacing: -.01em; text-wrap: balance; }
   .hero-lead { margin: 0 0 22px; font-size: clamp(15px, 1.5vw, 17px); color: var(--ink-soft); max-width: 30em; }
   .hero-lead strong { color: var(--ink); }
+  .facts { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; padding: 0; list-style: none; }
+  .facts li { display: flex; align-items: baseline; gap: 5px; padding: 6px 11px;
+    border: 1px solid var(--line-strong); border-radius: 7px 5px 6px 4px; background: var(--card); }
+  .facts b { font-family: var(--font-display); font-size: 18px; font-weight: 600; line-height: 1; color: var(--jade-ink); }
+  .facts span { font-size: 12px; color: var(--muted); }
+  .punch { margin: 0 0 22px; padding: 2px 0 2px 12px; border-left: 3px solid var(--jade);
+    font-size: 14.5px; color: var(--ink-soft); }
+  .punch b { color: var(--ink); font-weight: 600; }
+
   .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
   .hero-note { margin: 16px 0 0; font-size: 12px; color: var(--muted); }
 
@@ -83,6 +93,8 @@
   .btn-accent { background: var(--accent); border-color: var(--accent); color: #fff7ec; box-shadow: 0 10px 22px -16px rgba(140, 62, 34, .9); }
   .btn-accent:hover { background: #a94c2e; border-color: #a94c2e; color: #fff7ec; }
   .btn-line { background: transparent; }
+  .btn-quiet { border-color: transparent; color: var(--muted); padding: 0 8px; }
+  .btn-quiet:hover { background: transparent; color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
 
   /* 价格卡：胶带 + 价格章 + 便签 */
   .price-wrap { position: relative; padding-top: 10px; }
@@ -99,7 +111,12 @@
   .price-card ul { margin: 0 0 20px; padding: 0; list-style: none; }
   .price-card li { display: grid; grid-template-columns: auto 1fr; gap: 10px; padding: 9px 0; border-bottom: 1px dashed var(--line); font-size: 14px; color: var(--ink-soft); }
   .price-card li:last-child { border-bottom: 0; }
-  .price-card li b { font-family: var(--font-mono); font-size: 11px; color: var(--accent); letter-spacing: .06em; padding-top: 3px; }
+  .price-card li.is-core { color: var(--ink); font-weight: 500; }
+  .price-card li.is-core b { background: var(--jade); color: #f0f6f2; border-color: var(--jade); }
+  .price-card li b { justify-self: start; display: inline-grid; place-items: center; min-width: 24px; height: 20px;
+    padding: 0 4px; border-radius: 5px; background: var(--jade-soft); color: var(--jade-ink);
+    border: 1px solid rgba(47, 97, 82, .18);
+    font-family: var(--font-mono); font-size: 10.5px; font-weight: 600; letter-spacing: .04em; }
   .price-card .btn { width: 100%; }
   .buy-note { margin: 12px 0 0; font-size: 11.5px; color: var(--muted); text-align: center; }
   .buy-refund { margin: 8px 0 0; padding: 9px 10px; border-top: 1px dashed var(--line); border-bottom: 1px dashed var(--line); color: var(--ink-soft); line-height: 1.55; text-align: left; }
@@ -119,21 +136,34 @@
     transform: rotate(-11deg); background: rgba(255, 253, 248, .35);
   }
 
+  .kicker { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 10px;
+    font-size: 11.5px; letter-spacing: .14em; font-weight: 600; color: var(--jade-ink); }
+  .kicker::before { content: ""; width: 5px; height: 5px; border-radius: 1px; background: var(--jade);
+    box-shadow: 0 0 0 2.5px var(--jade-soft); }
+
   .section { padding: clamp(36px, 5.5vw, 64px) 0; border-top: 1px dashed var(--line-strong); }
   .section-head { max-width: 640px; margin-bottom: clamp(20px, 3vw, 32px); }
   .section-head h2 { margin: 0 0 10px; font-family: var(--font-display); font-weight: 600; font-size: clamp(1.35rem, 2.6vw, 1.9rem); line-height: 1.25; }
   .section-head p { margin: 0; color: var(--muted); font-size: 14.5px; }
 
   .items { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
-  .items li { display: grid; grid-template-columns: 46px 1fr; gap: 16px; padding: 18px 0; border-bottom: 1px dashed var(--line); }
+  .items li { display: grid; grid-template-columns: auto 1fr; gap: 14px; padding: 18px 0; border-bottom: 1px dashed var(--line); }
   .items li:last-child { border-bottom: 0; }
-  .items .n { font-family: var(--font-mono); font-size: 11px; color: var(--accent); letter-spacing: .08em; padding-top: 5px; }
+  .items .n { justify-self: start; display: inline-grid; place-items: center; min-width: 30px; height: 24px;
+    margin-top: 2px; padding: 0 6px; border-radius: 6px; background: var(--jade-soft);
+    border: 1px solid rgba(47, 97, 82, .2); color: var(--jade-ink);
+    font-family: var(--font-mono); font-size: 11px; font-weight: 600; letter-spacing: .06em; }
   .items h3 { margin: 0 0 4px; font-size: 15.5px; }
+  .tag-core { display: inline-block; margin-left: 7px; padding: 1px 7px 2px; border-radius: 4px;
+    background: var(--jade); color: #f0f6f2; font-size: 10.5px; font-weight: 600;
+    letter-spacing: .08em; vertical-align: 2px; }
   .items p { margin: 0; font-size: 13.5px; color: var(--muted); }
 
   .honest { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-  .honest div { padding: 16px 18px; background: var(--paper-deep); border: 1px solid var(--line); border-radius: 9px 7px 8px 6px; }
+  .honest div { padding: 16px 18px; background: var(--paper-deep); border: 1px solid var(--line);
+    border-left: 3px solid rgba(47, 97, 82, .38); border-radius: 9px 7px 8px 6px; }
   .honest b { display: block; margin-bottom: 5px; font-size: 14px; }
+  .honest b::before { content: "×"; margin-right: 6px; font-weight: 500; color: var(--jade); }
   .honest span { font-size: 13px; color: var(--muted); }
 
   .free-note { padding: 18px 20px; background: var(--note); border-radius: 10px 8px 9px 7px; transform: rotate(-.4deg); box-shadow: var(--paper-shadow); }
@@ -167,9 +197,21 @@
     .shell { width: calc(100% - 32px); }
     .topnav { gap: 14px; font-size: 12px; }
     .topnav a:nth-child(2) { display: none; }
-    .hero h1 { font-size: clamp(1.75rem, 8.2vw, 2.3rem); }
+    .hero h1 { font-size: clamp(1.75rem, 8.2vw, 2.3rem); margin-bottom: 18px; }
     .p-stamp { width: 50px; height: 50px; font-size: 12px; right: -4px; top: -6px; }
-    .items li { grid-template-columns: 34px 1fr; gap: 10px; }
+    .hero-lead { display: none; }
+    .facts { margin-bottom: 14px; }
+    .facts li { padding: 5px 9px; }
+    .facts b { font-size: 16px; }
+    .punch { margin-bottom: 18px; font-size: 14px; }
+    .items li { grid-template-columns: auto 1fr; gap: 10px; padding: 15px 0; }
+    .items h3 { font-size: 14.5px; }
+    .items p { font-size: 13px; }
+    .items p .more { display: none; }
+    .honest div { padding: 13px 15px; }
+    .honest b { font-size: 13.5px; }
+    .honest span { font-size: 12.5px; }
+    .section-head p { font-size: 13.5px; }
   }
 </style>
 </head>
@@ -195,10 +237,16 @@
     <div>
       <p class="eyebrow">7 天冲刺包 · 9.9 元</p>
       <h1>还剩几天，<br>别再想「今天做什么」</h1>
-      <p class="hero-lead">四份已经排好的 7 天日程（备考 / 写东西 / 汇报面试 / 项目交付），加上 20 个场景卡、一张手机壁纸和一份两分钟存档说明。<br>它替你做掉的不是「写什么」，是「今天做哪一件」——你不用每天坐下前再决定一次。</p>
+      <p class="hero-lead">四份已经排好的 7 天日程（备考 / 写东西 / 汇报面试 / 项目交付），加上 20 个场景卡、一张手机壁纸和一份两分钟存档说明。</p>
+      <ul class="facts">
+        <li><b>4</b><span>份排好的日程</span></li>
+        <li><b>20</b><span>张场景卡</span></li>
+        <li><b>13</b><span>页一个 PDF</span></li>
+      </ul>
+      <p class="punch">它替你做掉的不是「写什么」，是<b>今天做哪一件</b>——你不用每天坐下前再决定一次。</p>
       <div class="hero-actions">
-        <a class="btn btn-accent" href="#buy">看看包里有什么</a>
-        <a class="btn btn-line" href="index.html#scenarios">先用免费的那 60 个</a>
+        <a class="btn btn-line" href="#buy">看看包里有什么</a>
+        <a class="btn btn-quiet" href="index.html#scenarios">先用免费的那 60 个</a>
       </div>
       <p class="hero-note">一次买断 · 付款后自动发货 · 手机上不用解压，点开一个 PDF 就能看</p>
     </div>
@@ -210,7 +258,7 @@
         <p class="price-line"><span class="price-num">9.9</span><span class="price-unit">元 / 一次买断</span></p>
         <p class="price-desc">第一批 9.9，以后会调价，不搞倒计时。</p>
         <ul>
-          <li><b>01</b><span>四份排好的 7 天日程，选一种照着做（A4 可打印）</span></li>
+          <li class="is-core"><b>01</b><span>四份排好的 7 天日程，选一种照着做（A4 可打印）</span></li>
           <li><b>02</b><span>20 个场景卡，分四组，复制给 AI 就能用</span></li>
           <li><b>03</b><span>一张空白卡（不属于那四种时自己排）+ 一张手机壁纸</span></li>
           <li><b>04</b><span>一个合并好的 PDF：手机上点开就看完，不用解压</span></li>
@@ -224,6 +272,7 @@
 
   <section class="section shell">
     <div class="section-head">
+      <p class="kicker">包含什么</p>
       <h2>包里到底有什么</h2>
       <p>九个文件，编号就是看的顺序。没有一样是「再给你 100 个 JSON」。手机上只下一个 PDF 就能全部看完，不用装解压软件。</p>
     </div>
@@ -231,22 +280,22 @@
       <li>
         <span class="n">01</span>
         <div>
-          <h3>四份排好的 7 天日程，这才是花钱的地方</h3>
-          <p>备考、写东西（论文 / 报告）、汇报面试、项目交付，各一份。周一到周日每天写死三样：用第几张卡、今天只做哪个动作、做到什么算「过了」。<br>你只需要判断自己是哪一种，然后从周一那一行开始做，做完打勾，做不到第二天接着那一行。免费版给你 60 个场景让你自己挑；这四份是替你挑完、排好的那一份。</p>
+          <h3>四份排好的 7 天日程<span class="tag-core">核心</span></h3>
+          <p>备考、写东西（论文 / 报告）、汇报面试、项目交付，各一份。周一到周日每天写死三样：用第几张卡、今天只做哪个动作、做到什么算「过了」。<span class="more"><br>你只需要判断自己是哪一种，然后从周一那一行开始做，做完打勾，做不到第二天接着那一行。免费版给你 60 个场景让你自己挑；这四份是替你挑完、排好的那一份。</span></p>
         </div>
       </li>
       <li>
         <span class="n">02</span>
         <div>
           <h3>20 个场景卡，每张是一段能直接粘给 AI 的话</h3>
-          <p>按「卡在哪」分四组：先把这几天排出来、卡在要做的东西上、做的时候崩了、心态和最后一天。写不出第一段、汇报没主线、自我介绍像背稿、被追问就空白、交付前睡不着……复制给 DeepSeek 或豆包就能开始，不需要你改。日程表里每一行都标了卡号，照着翻就行。</p>
+          <p>按「卡在哪」分四组：先把这几天排出来、卡在要做的东西上、做的时候崩了、心态和最后一天。<span class="more">写不出第一段、汇报没主线、自我介绍像背稿、被追问就空白、交付前睡不着……复制给 DeepSeek 或豆包就能开始，不需要你改。日程表里每一行都标了卡号，照着翻就行。</span></p>
         </div>
       </li>
       <li>
         <span class="n">03</span>
         <div>
           <h3>一张空白卡 + 一张手机壁纸，还有存档怎么写</h3>
-          <p>你的情况不属于那四种，就用空白卡按同一个骨架自己排：第一天排计划，中间几天卡在哪解决哪，最后一天只做收尾。壁纸设成锁屏，抬眼就能看到今天这一格。<br>另外两分钟讲清存档：聊天变慢、跑偏、被删掉之后，怎么用三行字把进度带回来。</p>
+          <p>你的情况不属于那四种，就用空白卡按同一个骨架自己排：第一天排计划，中间几天卡在哪解决哪，最后一天只做收尾。壁纸设成锁屏，抬眼就能看到今天这一格。<span class="more"><br>另外两分钟讲清存档：聊天变慢、跑偏、被删掉之后，怎么用三行字把进度带回来。</span></p>
         </div>
       </li>
       <li>
@@ -261,6 +310,7 @@
 
   <section class="section shell">
     <div class="section-head">
+      <p class="kicker">先说清楚</p>
       <h2>它不做什么</h2>
       <p>买之前先看清这四条，能省掉后面的失望。</p>
     </div>
@@ -293,6 +343,7 @@
 
   <section class="section shell">
     <div class="section-head">
+      <p class="kicker">交付流程</p>
       <h2>怎么拿到</h2>
       <p>三步，付款后不用等我上线。</p>
     </div>
@@ -305,6 +356,7 @@
 
   <section class="section shell">
     <div class="section-head">
+      <p class="kicker">常见问题</p>
       <h2>你可能会问</h2>
     </div>
     <div class="faq">
