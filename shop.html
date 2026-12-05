@@ -177,6 +177,23 @@
   .faq summary::before { content: "＋ "; color: var(--accent); font-weight: 500; }
   .faq details[open] summary::before { content: "－ "; }
   .faq details p { margin: 0 0 14px; font-size: 14px; color: var(--ink-soft); padding-right: 8px; }
+  /* 红笔划线：像马克笔在字下扫过一笔，两端收笔、略微斜，跨行时每行各带一段 */
+  .pen {
+    padding: 0 .06em;
+    font-weight: 600;
+    color: var(--ink);
+    background-image: linear-gradient(103deg,
+      rgba(186, 56, 42, 0) 0%,
+      rgba(186, 56, 42, .34) 3%,
+      rgba(186, 56, 42, .26) 54%,
+      rgba(186, 56, 42, .34) 97%,
+      rgba(186, 56, 42, 0) 100%);
+    background-repeat: no-repeat;
+    background-size: 100% 58%;
+    background-position: 0 78%;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
 
   .site-foot { padding: clamp(32px, 5vw, 48px) 0 calc(28px + env(safe-area-inset-bottom)); border-top: 1px dashed var(--line-strong); }
   .site-foot p { margin: 0 0 6px; font-size: 12.5px; color: var(--muted); }
@@ -362,21 +379,21 @@
     <div class="faq">
       <details open>
         <summary>9.9 是不是太便宜了，会不会很水？</summary>
-        <p>便宜是因为我第一次卖东西，想先让第一批人用上、听到真话，不是东西少。包里四份排好的日程 + 20 个场景 + 两张卡 + 一份说明，按我打磨它的时间算，9.9 是不划算的。所以这批之后会调价。</p>
+        <p>便宜是因为我第一次卖东西，想先让<span class="pen">第一批人用上、听到真话</span>，不是东西少。包里四份排好的日程 + 20 个场景 + 两张卡 + 一份说明，按我打磨它的时间算，<span class="pen">9.9 是不划算的</span>。所以这批之后会调价。</p>
       </details>
       <details open>
         <summary>买了不喜欢，或者没拿到东西，能退吗？</summary>
-        <p>能，7 天内都能。正常情况下付款页面会直接把下载链接给你，不用等我；万一没跳出来，刷新一下订单页就还在。</p>
-        <p>真要退，在订单页点退款就行，不用跟我解释为什么，也不用等我同意——我周末看到就点。我想的是，为 9.9 让你憋着一肚子气，比退钱亏得多。</p>
-        <p>唯一要提前说的是：我周中在上学，碰不到电脑，所以不是你点了立刻到账，是我周末统一处理。等不了这几天，就先别买。</p>
+        <p>能，<span class="pen">7 天内都能</span>。正常情况下付款页面会直接把下载链接给你，不用等我；万一没跳出来，刷新一下订单页就还在。</p>
+        <p>真要退，在订单页点退款就行，<span class="pen">不用跟我解释为什么</span>，也不用等我同意——我周末看到就点。我想的是，为 9.9 让你憋着一肚子气，比退钱亏得多。</p>
+        <p>唯一要提前说的是：我周中在上学，碰不到电脑，所以不是你点了立刻到账，是<span class="pen">我周末统一处理</span>。等不了这几天，就先别买。</p>
       </details>
       <details>
         <summary>买了能问你问题吗？</summary>
-        <p>基本不能，先说清楚免得你失望：我平时在上学，周一到周五碰不到电脑，只有周末回信。所以没有答疑、也没有「帮我改表」。打不开、买重了、要退款，这些我一定管；「这道题怎么做」不在这个包里。</p>
+        <p>基本不能，先说清楚免得你失望：我平时在上学，周一到周五碰不到电脑，只有周末回信。所以<span class="pen">没有答疑</span>、也没有「帮我改表」。<span class="pen">打不开、买重了、要退款，这些我一定管</span>；「这道题怎么做」不在这个包里。</p>
       </details>
       <details>
         <summary>我不考研，这东西对我有用吗？</summary>
-        <p>有用，而且这正是它改版的原因。它原来只做考研，后来发现卡住人的地方其实一样：不知道从哪下手、写不出第一段、一紧张就乱、最后一天赶。所以现在按「要交出去的东西」分组，不按考试分组。你手上是汇报、论文、面试还是比赛，挑对应那一组就行。</p>
+        <p>有用，而且这正是它改版的原因。它原来只做考研，后来发现<span class="pen">卡住人的地方其实一样</span>：不知道从哪下手、写不出第一段、一紧张就乱、最后一天赶。所以现在<span class="pen">按「要交出去的东西」分组</span>，不按考试分组。你手上是汇报、论文、面试还是比赛，挑对应那一组就行。</p>
       </details>
     </div>
   </section>
